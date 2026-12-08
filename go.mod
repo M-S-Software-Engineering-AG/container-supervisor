@@ -1,6 +1,6 @@
 module github.com/jehuda-ruzinski/container-supervisor
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/M-S-Software-Engineering-AG/env2yml v1.2.3
