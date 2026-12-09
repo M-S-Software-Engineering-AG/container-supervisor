@@ -1,5 +1,7 @@
 github.com/M-S-Software-Engineering-AG/env2yml v1.2.3 h1:nD6BhPE+1T4py3f1S8dkj8HwqF6HaNPPJsAQIezBmT0=
 github.com/M-S-Software-Engineering-AG/env2yml v1.2.3/go.mod h1:25gMhyFlvcFpnmFwqdBtnt02g5reKVf/XtD5NArI90A=
+github.com/M-S-Software-Engineering-AG/env2yml v1.2.5 h1:hsVxu0WikrUBUwdnOraVrW0Ai9lUI9wCCUO/nxWWWy4=
+github.com/M-S-Software-Engineering-AG/env2yml v1.2.5/go.mod h1:gqVkYHhAvEl/SGEfq1zGMOvhZz5CrgKvg3ZhdU51PPg=
 github.com/mattn/go-colorable v0.1.14 h1:9A9LHSqF/7dyVVX6g0U9cwm9pG3kP9gSzcuIPHPsaIE=
 github.com/mattn/go-colorable v0.1.14/go.mod h1:6LmQG8QLFO4G5z1gPvYEzlUgJ2wF+stgPZH1UqBm1s8=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
