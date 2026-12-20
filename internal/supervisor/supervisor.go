@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/jehuda-ruzinski/container-supervisor/internal/config"
@@ -21,6 +22,8 @@ const (
 	statusFailure = "failure"
 	statusSkipped = "skipped"
 )
+
+var stopGrace = 10 * time.Second
 
 func Validate(cfg *config.Config) error {
 	for name, proc := range cfg.Processes {
@@ -342,6 +345,8 @@ func runProcess(ctx context.Context, name string, proc config.Process, envDir st
 	log.Info().Str("process_name", name).Str("path", proc.Path).Strs("args", proc.Args).Msg("starting process")
 
 	cmd := exec.CommandContext(ctx, proc.Path, proc.Args...)
+	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
+	cmd.WaitDelay = stopGrace
 	env := buildEnv(proc, envDir, log)
 	cmd.Env = make([]string, 0, len(env))
 	for k, v := range env {

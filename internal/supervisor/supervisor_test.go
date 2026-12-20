@@ -596,3 +596,51 @@ func TestRunRetryExhaustedAborts(t *testing.T) {
 		t.Fatalf("ran %d times, want 3 (1 initial + 2 retries)", len(got))
 	}
 }
+
+func runUntilReady(t *testing.T, c *config.Config, ready string) time.Duration {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+			if _, err := os.Stat(ready); err == nil {
+				break
+			}
+		}
+		cancel()
+	}()
+	start := time.Now()
+	_ = Run(ctx, c, zerolog.Nop())
+	return time.Since(start)
+}
+
+func TestRunStopSendsSIGTERM(t *testing.T) {
+	dir := t.TempDir()
+	ready, marker := filepath.Join(dir, "ready"), filepath.Join(dir, "cleaned-up")
+	body := "trap 'touch " + marker + "; exit 0' TERM\ntouch " + ready + "\nwhile :; do sleep 0.01; done"
+	c := cfg(map[string]config.Process{
+		"svc": {Path: scriptBody(t, dir, "svc", body), Type: config.TypeService},
+	})
+
+	runUntilReady(t, c, ready)
+	if _, err := os.Stat(marker); err != nil {
+		t.Fatal("process was not given SIGTERM to clean up before exiting")
+	}
+}
+
+func TestRunStopKillsAfterGrace(t *testing.T) {
+	orig := stopGrace
+	stopGrace = 100 * time.Millisecond
+	t.Cleanup(func() { stopGrace = orig })
+
+	dir := t.TempDir()
+	ready := filepath.Join(dir, "ready")
+	body := "trap '' TERM\ntouch " + ready + "\nwhile :; do sleep 0.01; done"
+	c := cfg(map[string]config.Process{
+		"svc": {Path: scriptBody(t, dir, "svc", body), Type: config.TypeService},
+	})
+
+	if d := runUntilReady(t, c, ready); d > 2*time.Second {
+		t.Fatalf("Run() took %v; a process ignoring SIGTERM must be killed after stopGrace", d)
+	}
+}
